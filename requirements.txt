@@ -1,0 +1,4 @@
+icecream 
+rich
+pyfiglet
+feedparser

@@ -80,6 +80,35 @@ def abrir_navegador(url):
         print(f"Erro ao abrir o navegador: {e}")
 
 
+def fechar_aba_ativa():
+    """Envia CTRL+W para fechar apenas a aba atual"""
+
+    console = Console()
+    try:
+        console.print("[bold blue]Enviando CTRL+W para fechar a aba...[bold blue/]")
+        # 1. Garante o foco no navegador primeiro
+        subprocess.run(
+            [
+                "hyprctl",
+                "dispatch",
+                "focuswindow",
+                f"class:{BROWSER_CLASS}",
+            ],
+            stderr=subprocess.DEVNULL,
+        )
+        time.sleep(0.5)
+
+        # 2. Pressiona CTRL (29), pressiona W (17), solta W, solta CTRL
+        subprocess.run(
+            ["ydotool", "key", "29:1", "17:1", "17:0", "29:0"],
+            check=True,
+            stderr=subprocess.DEVNULL,
+        )
+
+    except Exception as e:
+        console.print(f"[bold red]Erro ao fechar aba: {e}[bold red/]")
+
+
 def focar_e_executar(key_codes):
     """
     Garante que o navegador esteja em foco e envia as teclas.
@@ -152,7 +181,7 @@ def processar_painel():
 
                 # FECHAR ABA (Essencial para o Hyprland não acumular janelas)
                 console.print("[bold blue]Fechando janela atual...[bold blue/]")
-                subprocess.run(["hyprctl", "dispatch", "killactive"])
+                fechar_aba_ativa()
                 time.sleep(2)
             cont += 1
 
